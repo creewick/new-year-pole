@@ -3,12 +3,13 @@ import styled from 'styled-components';
 
 const Image = styled.img<State>`
     position: relative;
-    width: 100vw;
-    height: 100vw;
+    width: 300vw;
+    height: 300vw;
+    left: -100vw;
     top: calc(100vh - 50vw);
 
     ${props => props.animate && (
-        `animation: rotate ${props.time}s cubic-bezier(.1,0,.5,1.01);`
+        `animation:  resize ${props.time}s ease-in-out, rotate ${props.time}s cubic-bezier(.1,0,.5,1.01);`
     )}
     ${props => !props.animate && (
         `transform: rotate(${props.toDeg}deg);`
@@ -21,6 +22,29 @@ const Image = styled.img<State>`
         100% { 
             transform: rotate(${props => props.toDeg}deg);
         } 
+    }
+
+    @keyframes resize {
+        0% {
+            width: 300vw;
+            height: 300vw;
+            left: -100vw;
+        }
+        5% {
+            width: 100vw;
+            height: 100vw;
+            left: 0;  
+        }
+        95% {
+            width: 100vw;
+            height: 100vw;
+            left: 0;  
+        }
+        100% {
+            width: 300vw;
+            height: 300vw;
+            left: -100vw;
+        }
     }
 `;
 
