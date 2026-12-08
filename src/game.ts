@@ -9,6 +9,8 @@ export interface Game {
   /** Номер раунда; -1 — заставка перед игрой. */
   current: number
   score: number
+  /** Выпавший сектор, за который ещё не названа буква. */
+  stake?: number | 'double'
 }
 
 export type Sector = number | 'plus' | 'bankrupt' | 'double' | 'prize' | 'zero'
@@ -31,13 +33,15 @@ const SPECIAL = {
 export const sectorMark = (s: Sector) => (typeof s === 'number' ? String(s) : SPECIAL[s].mark)
 
 /** Крупная подпись выпавшего результата. */
-export const sectorResult = (s: Sector) => (typeof s === 'number' ? `+${s}` : SPECIAL[s].name)
+export const sectorResult = (s: Sector) => (typeof s === 'number' ? String(s) : SPECIAL[s].name)
 
-export const applySector = (score: number, s: Sector) => {
-  if (typeof s === 'number') return score + s
-  if (s === 'bankrupt') return 0
-  if (s === 'double') return score * 2
-  return score
+/**
+ * Очки за угаданную букву: значение сектора за каждое её вхождение.
+ * «×2» удваивает счёт за одну букву, утраивает за две и так далее.
+ */
+export const scoreLetters = (score: number, stake: Game['stake'], count: number) => {
+  if (stake === 'double') return score * (count + 1)
+  return score + (stake ?? 0) * count
 }
 
 const STORAGE_KEY = 'pole-chudes'

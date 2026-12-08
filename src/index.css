@@ -78,6 +78,8 @@ body {
   text-decoration: none;
 }
 
+.stake { color: var(--gold); }
+
 .score b {
   display: inline-block;
   color: var(--gold);

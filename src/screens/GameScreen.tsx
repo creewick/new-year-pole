@@ -3,7 +3,7 @@ import { Board } from '../components/Board'
 import { Drum } from '../components/Drum'
 import { FitText } from '../components/FitText'
 import {
-  SECTORS, answerLetters, applySector, keyToLetter, loadGame, saveGame, sectorResult,
+  SECTORS, answerLetters, keyToLetter, loadGame, saveGame, scoreLetters, sectorResult,
   type Game, type Sector,
 } from '../game'
 import { playSound, stopSound } from '../sound'
@@ -44,11 +44,15 @@ export function GameScreen() {
     timer.current = window.setTimeout(() => setPhase({ type: 'idle' }), MESSAGE_MS)
   }
 
-  const open = (newLetters: string[]) => {
+  /** guessed — букву назвали, и за неё положены очки выпавшего сектора. */
+  const open = (newLetters: string[], guessed = false) => {
     const solves = letters.every((l) => newLetters.includes(l) || round!.opened.includes(l))
+    const count = letters.filter((l) => newLetters.includes(l)).length
     playSound(solves ? 'win' : 'correct')
     setGame((g) => ({
       ...g,
+      score: guessed ? scoreLetters(g.score, g.stake, count) : g.score,
+      stake: guessed || solves ? undefined : g.stake,
       rounds: g.rounds.map((r, i) =>
         i === g.current ? { ...r, opened: [...new Set([...r.opened, ...newLetters])] } : r,
       ),
@@ -65,10 +69,13 @@ export function GameScreen() {
     setDuration(spinMs)
     setAngle((a) => a + 360 * turns + ((((target - a) % 360) + 360) % 360))
     setPhase({ type: 'spinning' })
+    setGame((g) => ({ ...g, stake: undefined }))
     playSound('spin')
     timer.current = window.setTimeout(() => {
       const sector = SECTORS[index]
-      setGame((g) => ({ ...g, score: applySector(g.score, sector) }))
+      // «Банкрот» срабатывает сразу, очки и «×2» — только за угаданную букву
+      if (sector === 'bankrupt') setGame((g) => ({ ...g, score: 0 }))
+      if (typeof sector === 'number' || sector === 'double') setGame((g) => ({ ...g, stake: sector }))
       setPhase({ type: 'stopped', sector })
       // сигнал остановки звучит всегда, у особых секторов после него — свой звук
       playSound('stop', sector === 'bankrupt' || sector === 'prize' || sector === 'zero' ? sector : undefined)
@@ -77,7 +84,7 @@ export function GameScreen() {
 
   const goToRound = (index: number) => {
     if (index < -1 || index >= game.rounds.length) return
-    setGame((g) => ({ ...g, current: index }))
+    setGame((g) => ({ ...g, current: index, stake: undefined }))
     setPhase({ type: 'idle' })
     if (index >= 0) playSound('opening')
     else stopSound()
@@ -136,9 +143,10 @@ export function GameScreen() {
         if (round.opened.includes(phase.letter)) return showMessage('Эта буква уже открыта')
         if (!letters.includes(phase.letter)) {
           playSound('wrong')
+          setGame((g) => ({ ...g, stake: undefined }))
           return showMessage('Такой буквы здесь нет')
         }
-        open([phase.letter])
+        open([phase.letter], true)
         return setPhase({ type: 'idle' })
       }
       case 'confirmPosition': {
@@ -189,6 +197,7 @@ export function GameScreen() {
               {game.rounds.length > 1 && (
                 <div className="plate">Раунд {game.current + 1}/{game.rounds.length}</div>
               )}
+              {game.stake && <div className="plate stake">Сектор: {sectorResult(game.stake)}</div>}
               <div className="plate score">
                 Очки: <b key={game.score}>{game.score}</b>
               </div>

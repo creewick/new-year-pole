@@ -31,12 +31,12 @@ export function SetupScreen() {
     })
 
   const restart = () =>
-    setGame((g) => ({ ...g, score: 0, rounds: g.rounds.map((r) => ({ ...r, opened: [] })) }))
+    setGame((g) => ({ ...g, score: 0, stake: undefined, rounds: g.rounds.map((r) => ({ ...r, opened: [] })) }))
 
   const play = () => {
     // незаполненные раунды в игру не берём; игра начинается с заставки
     const rounds = game.rounds.filter((r) => r.question.trim() && r.answer.trim())
-    saveGame({ ...game, rounds, current: -1 })
+    saveGame({ ...game, rounds, current: -1, stake: undefined })
     location.hash = ''
   }
 
