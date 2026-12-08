@@ -1,7 +1,17 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { loadGame, saveGame, type Game, type Round } from '../game'
 
 const emptyRound = (): Round => ({ question: '', answer: '', opened: [] })
+
+const HINTS = [
+  ['Пробел', 'вращать барабан, ещё раз — убрать'],
+  ['Enter', 'открыть слово целиком'],
+  ['А–Я', 'открыть букву'],
+  ['Enter', 'подтвердить'],
+  ['Escape', 'отмена'],
+  ['1–9, 0', 'открыть букву по номеру (0 — десятая)'],
+  ['← →', 'сменить раунд'],
+]
 
 export function SetupScreen() {
   const [game, setGame] = useState<Game>(() => {
@@ -56,6 +66,17 @@ export function SetupScreen() {
         <button onClick={restart}>Начать заново (счёт {game.score} → 0)</button>
         <button className="setup__play" onClick={play}>К игре</button>
       </div>
+      <section className="setup__hints">
+        <h2>Управление в игре</h2>
+        <dl>
+          {HINTS.map(([key, action]) => (
+            <Fragment key={action}>
+              <dt><kbd>{key}</kbd></dt>
+              <dd>{action}</dd>
+            </Fragment>
+          ))}
+        </dl>
+      </section>
     </main>
   )
 }
