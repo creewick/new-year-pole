@@ -1,5 +1,283 @@
+:root {
+  --blue: #0b4fb3;
+  --blue-dark: #031b4e;
+  --gold: #ffc83d;
+  font-family: 'Arial Narrow', 'Roboto Condensed', Arial, sans-serif;
+  font-weight: 700;
+  color: #fff;
+}
+
+* { box-sizing: border-box; }
+
 body {
-    margin: 0;
-    border: 0;
-    overflow: hidden;
+  margin: 0;
+  min-height: 100vh;
+  /* весь экран — сетка из прямоугольников */
+  background:
+    linear-gradient(90deg, #ffffff22 2px, transparent 2px) 0 0 / 5vw 100%,
+    linear-gradient(#ffffff22 2px, transparent 2px) 0 0 / 100% 6.25vw,
+    radial-gradient(circle at 50% 40%, var(--blue), var(--blue-dark)) fixed;
+}
+
+.logo {
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0.08em 0 #7a3d00, 0 0 0.6em #ffb30088;
+}
+
+.plate.logo { color: var(--gold); }
+
+.plate {
+  color: #fff;
+  text-decoration: none;
+  padding: 0.2em 0.6em;
+  background: var(--blue-dark);
+  border: 0.08em solid var(--gold);
+  border-radius: 0.2em;
+  box-shadow: 0 0.15em 0.4em #0008;
+}
+
+.game {
+  height: 100vh;
+  overflow: hidden;
+}
+
+.board {
+  display: grid;
+  grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--columns), minmax(0, 1fr));
+  height: 100%;
+  background: url('/board-bg.svg') center / cover;
+}
+
+.tile {
+  border: 0.25vh solid #e8edf7cc;
+  box-shadow: inset 0 0 0 0.15vh #0b1f4d66, inset 0 1vh 2vh #ffffff22;
+}
+
+.board__header {
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 1vw;
+  font-size: min(6vh, 3.5vw);
+  white-space: nowrap;
+}
+
+.board__panel {
+  z-index: 1;
+  min-height: 0;
+  padding: 0.8vh;
+}
+
+.title {
+  display: block;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.score b {
+  display: inline-block;
+  color: var(--gold);
+  font-size: 1.4em;
+  line-height: 1;
+  animation: bump 0.7s ease-out;
+}
+
+.panel {
+  height: 100%;
+  padding: 2vh 2vw;
+  background: #031b4eeb;
+  border: 0.6vh solid var(--gold);
+  border-radius: 2vh;
+  box-shadow: 0 0 4vh #0008, inset 0 0 6vh #0b4fb3;
+  transition: background 0.4s, box-shadow 0.4s;
+}
+
+.panel--prompt {
+  background: #7a1030;
+  box-shadow: 0 0 6vh var(--gold), inset 0 0 6vh #c0245a;
+}
+
+.fit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.fit__text {
+  width: 100%;
+  text-align: center;
+  line-height: 1.1;
+  text-wrap: balance;
+  animation: appear 0.45s ease-out;
+}
+
+.cell {
+  z-index: 1;
+  container-type: size;
+  perspective: 300px;
+}
+
+.cell--sign {
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #000;
+  font-size: 10vh;
+}
+
+.cell__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.4, 1.4, 0.5, 1);
+}
+
+.cell--open .cell__inner { transform: rotateY(180deg); }
+
+.cell__closed,
+.cell__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 0.35vh solid #fff;
+  backface-visibility: hidden;
+}
+
+.cell__closed {
+  background: linear-gradient(160deg, #3d8bff, #0a3fa8);
+  color: var(--gold);
+  font-size: 60cqmin;
+}
+
+.cell__face {
+  background: #fff;
+  color: #000;
+  font-size: 82cqmin;
+  transform: rotateY(180deg);
+}
+
+/* ---------- барабан ---------- */
+
+.drum {
+  --size: min(160vh, 96vw);
+  position: fixed;
+  z-index: 10; /* выше всего табло */
+  inset: 0;
+  overflow: hidden;
+  background: #000a;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s, visibility 0.6s;
+}
+
+.drum--visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* центр барабана лежит на нижнем краю экрана — видна только верхняя половина */
+.drum__body {
+  position: absolute;
+  bottom: calc(var(--size) / -2);
+  left: calc(50% - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  transform: translateY(60%);
+  transition: transform 0.8s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+.drum--visible .drum__body { transform: none; }
+
+.drum svg {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 0 3vh #ffc83d88);
+}
+
+.drum__wheel { transition: transform cubic-bezier(0.25, 0.45, 0.45, 1); }
+
+.drum text {
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-weight: 800;
+}
+
+.drum__pointer {
+  position: absolute;
+  top: -2%;
+  left: 50%;
+  translate: -50% 0;
+  border: 3.5vh solid transparent;
+  border-top: 8vh solid #e3192f;
+  border-bottom: 0;
+  filter: drop-shadow(0 0.5vh 0.5vh #000);
+}
+
+.drum__result {
+  position: absolute;
+  top: 2vh;
+  width: 100%;
+  text-align: center;
+  height: 12vh;
+  color: var(--gold);
+  font-size: 10vh;
+  line-height: 12vh;
+  text-shadow: 0 0 2vh #000;
+  opacity: 0;
+}
+
+.drum__result--shown {
+  opacity: 1;
+  animation: bump 0.8s ease-out;
+}
+
+/* ---------- настройка ---------- */
+
+.setup {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px;
+  font-size: 22px;
+}
+
+.setup__round {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 16px;
+  background: var(--blue-dark);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+}
+
+.setup label { display: grid; gap: 4px; }
+
+.setup input,
+.setup textarea,
+.setup button {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.setup button { cursor: pointer; background: #fff; color: var(--blue-dark); }
+.setup button:disabled { opacity: 0.5; cursor: default; }
+.setup .setup__play { margin-left: auto; background: var(--gold); }
+.setup__row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+@keyframes appear {
+  from { opacity: 0; transform: scale(0.85); }
+}
+
+@keyframes bump {
+  40% { transform: scale(1.35); }
 }
